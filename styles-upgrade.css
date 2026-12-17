@@ -2164,3 +2164,615 @@ html[data-theme="dark"] .blank-mark {
     font-size: 11.5px;
   }
 }
+
+/* ============================================================
+   V2-W9 满配大集成增量样式：
+   76 节点图文卡片缩略图 / 弹窗高清大图 / 解析联动图解 /
+   15 大互动实验室模块筛选与胶囊目录 / 实操图解速记 6 卡 /
+   软考转 AI 友好路线卡片 / 390px 手机零横向溢出 / 暗色主题协调
+   ============================================================ */
+
+/* ---------- 知识图谱：卡片自带高清缩略图 ---------- */
+.map-node.has-visual {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  text-align: left;
+}
+
+.map-node.has-visual:hover {
+  transform: translateY(-2px);
+}
+
+.map-node-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+}
+
+.map-node.has-visual .node-dot {
+  top: 7px;
+}
+
+.node-visual-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 640 / 300;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8fafc;
+  line-height: 0;
+  flex: 0 0 auto;
+}
+
+.node-visual-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.map-summary-strip {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+
+.map-search-list {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: start;
+}
+
+.map-search-list .map-search-result {
+  align-items: stretch;
+}
+
+/* ---------- 知识图谱弹窗：顶部高清大图 + 看图要点 ---------- */
+.map-modal {
+  width: min(880px, 100%);
+}
+
+.modal-visual-wrap {
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.modal-visual-canvas {
+  width: 100%;
+  aspect-ratio: 640 / 300;
+  background: #f8fafc;
+  line-height: 0;
+}
+
+.modal-visual-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.modal-visual-caption {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.caption-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.map-lab-row {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-lab-btn {
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+}
+
+/* ---------- 刷题解析：关联考点图解折叠卡片 ---------- */
+.explain-visual-card {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.explain-visual-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.explain-visual-summary::-webkit-details-marker {
+  display: none;
+}
+
+.explain-visual-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.explain-visual-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.explain-visual-title strong {
+  color: var(--primary-strong);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.explain-visual-title small {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.explain-visual-toggle {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.explain-visual-body {
+  padding: 0 12px 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.explain-visual-canvas {
+  width: 100%;
+  aspect-ratio: 640 / 300;
+  margin: 10px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8fafc;
+  line-height: 0;
+}
+
+.explain-visual-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.explain-visual-caption {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.explain-visual-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ---------- 15 大互动实验室：模块筛选条 + 胶囊目录 ---------- */
+.lab-module-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-module-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.lab-module-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
+.lab-module-chip.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.lab-module-chip .chip-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.lab-module-chip.is-active .chip-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.lab-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.lab-card-tab {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.lab-card-tab:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-card-tab.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.lab-card-index {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.lab-card-tab.is-active .lab-card-index {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.lab-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lab-card-meta {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.lab-card-body strong {
+  font-size: 12.8px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lab-card-body small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-panel {
+  min-width: 0;
+}
+
+.lab-panel svg,
+.lab-panel canvas,
+.lab-panel img {
+  max-width: 100%;
+}
+
+.lab-panel canvas {
+  height: auto;
+}
+
+/* ---------- 上机实操：实操图解速记 6 张 ---------- */
+.prac-visual-intro {
+  margin-bottom: 14px;
+}
+
+.prac-visual-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.prac-visual-card {
+  padding: 16px;
+  min-width: 0;
+}
+
+.prac-visual-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.prac-visual-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.prac-visual-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.prac-visual-num {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prac-visual-sub {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.prac-visual-canvas {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.prac-visual-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.prac-visual-points {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.prac-visual-points-head {
+  margin-bottom: 6px;
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.prac-visual-points ul {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.prac-visual-points li {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 看板：软考转 AI 友好路线卡片 ---------- */
+.learner-route-card {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+}
+
+.learner-route-sub {
+  margin: 4px 0 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.learner-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.learner-step-list {
+  margin: 0;
+  padding: 0 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.learner-step-list li {
+  color: var(--text-secondary);
+  font-size: 12.8px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 暗色主题：保证浅底 SVG 图解与容器视觉协调 ---------- */
+[data-theme="dark"] .node-visual-thumb,
+[data-theme="dark"] .modal-visual-canvas,
+[data-theme="dark"] .explain-visual-canvas,
+[data-theme="dark"] .prac-visual-canvas {
+  background: #f8fafc;
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .map-node.has-visual,
+[data-theme="dark"] .lab-card-tab,
+[data-theme="dark"] .prac-visual-card {
+  background: var(--surface);
+}
+
+[data-theme="dark"] .lab-card-tab.is-active {
+  background: var(--primary-soft);
+}
+
+[data-theme="dark"] .explain-visual-card,
+[data-theme="dark"] .prac-visual-points {
+  background: var(--surface-2);
+}
+
+/* ---------- 390px 手机端：新组件自适应、零横向溢出 ---------- */
+@media (max-width: 768px) {
+  .map-node.has-visual {
+    padding: 10px;
+  }
+
+  .node-visual-thumb,
+  .modal-visual-canvas,
+  .explain-visual-canvas {
+    border-radius: 10px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    padding: 16px 14px;
+    max-height: 90vh;
+  }
+
+  .map-search-list {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-module-filter {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .lab-module-chip {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .lab-catalog-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .prac-visual-card {
+    padding: 12px;
+  }
+
+  .prac-visual-canvas {
+    padding: 4px;
+  }
+
+  .learner-route-card {
+    padding: 14px;
+  }
+
+  .explain-visual-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .map-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .map-node-head {
+    gap: 8px;
+  }
+
+  .node-quiz-count {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .prac-visual-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .explain-visual-summary {
+    padding: 10px 12px;
+  }
+}

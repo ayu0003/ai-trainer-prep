@@ -602,6 +602,29 @@
     return AI_PREP.practicalData || { templates: [], checklist: [], drills: [] };
   }
 
+  /* 合并基础 15 题 + 扩容 15 题（practicalExtraDrills）= 30 道实操代码填空默写 */
+  function getAllPracticalDrills() {
+    var pdata = AI_PREP.practicalData || {};
+    var base = Array.isArray(pdata.drills) ? pdata.drills : [];
+    var extra = Array.isArray(AI_PREP.practicalExtraDrills) ? AI_PREP.practicalExtraDrills : [];
+    var out = [];
+    var seen = {};
+    var i;
+    for (i = 0; i < base.length; i++) {
+      if (base[i] && base[i].id && !seen[base[i].id]) {
+        seen[base[i].id] = true;
+        out.push(base[i]);
+      }
+    }
+    for (i = 0; i < extra.length; i++) {
+      if (extra[i] && extra[i].id && !seen[extra[i].id]) {
+        seen[extra[i].id] = true;
+        out.push(extra[i]);
+      }
+    }
+    return out;
+  }
+
   function togglePracticalChecklist(id) {
     if (!id) return false;
     var st = load();
@@ -664,7 +687,7 @@
     var pdata = getPracticalDataRef();
     var st = load();
     var checklist = Array.isArray(pdata.checklist) ? pdata.checklist : [];
-    var drills = Array.isArray(pdata.drills) ? pdata.drills : [];
+    var drills = getAllPracticalDrills();
     var checked = 0;
     for (var i = 0; i < checklist.length; i++) {
       if (st.practicalChecklist[checklist[i].id]) checked += 1;
@@ -1081,6 +1104,7 @@
     recordPracticalDrill: recordPracticalDrill,
     getPracticalDrillRecord: getPracticalDrillRecord,
     getPracticalStats: getPracticalStats,
+    getAllPracticalDrills: getAllPracticalDrills,
     computeTagStats: computeTagStats,
     computeModuleBreakdown: computeModuleBreakdown,
     buildReport: buildReport,

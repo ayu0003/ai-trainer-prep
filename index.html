@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="人工智能训练师（三级/高级工）离线备考工作台：全量 105 题 5 大模块题库与知识图谱、100 题全真综合模考、上机实操 15 套模板 / 12 条防坑 / 15 题填空、5 个交互式微实验、跨模块错题本与手机端适配。纯静态 file:// 零后端，双击即用。">
+  <meta name="description" content="人工智能训练师（三级/高级工）离线备考工作台 V2 满配版：300 题理论大库（35/65/85/55/60）、76 个考点 100% 高清图文并茂知识图谱、15 个交互式微实验、100 题全真综合模考（优先未做题）、上机实操 15 套模板 / 12 条防坑 / 30 题代码填空默写 / 6 张实操图解、跨模块错题本与手机端适配。对软考软件设计师转 AI 零基础冲刺友好；纯静态 file:// 零后端，双击即用。">
   <meta name="theme-color" content="#f4f6fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +11,6 @@
   <meta name="apple-mobile-web-app-title" content="AI训练师备考">
   <meta name="format-detection" content="telephone=no">
   <title>总览看板 · AI 训练师三级备考工作台</title>
-  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
@@ -33,6 +32,20 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
       }
+    })();
+  </script>
+  <script>
+    /* PWA manifest 仅在 http(s) 协议下动态挂载，避免 file:// 双击打开时触发 CORS 控制台报错 */
+    (function () {
+      try {
+        var proto = window.location && window.location.protocol;
+        if (proto === 'http:' || proto === 'https:') {
+          var link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = 'manifest.json';
+          document.head.appendChild(link);
+        }
+      } catch (e) { /* ignore */ }
     })();
   </script>
 </head>
@@ -110,11 +123,24 @@
   <script src="data/module3-map.js"></script>
   <script src="data/module4-data.js"></script>
   <script src="data/module5-data.js"></script>
+  <!-- 扩容题库（模块一/二 + 模块三 + 模块四/五，共 +195 题 → 总量 300 题） -->
+  <script src="data/quiz-expansion-m1m2.js"></script>
+  <script src="data/quiz-expansion-m3.js"></script>
+  <script src="data/quiz-expansion-m4m5.js"></script>
+  <!-- 上机实操扩容（+15 题代码填空默写 + 6 张高清 SVG 实操图解） -->
   <script src="data/practical-data.js"></script>
+  <script src="data/practical-extra.js"></script>
+  <!-- 76 个知识图谱考点高清 SVG 图解（m123 43 + m45 33） -->
+  <script src="data/visuals-m123.js"></script>
+  <script src="data/visuals-m45.js"></script>
+  <!-- 统一题库与图文反查聚合层（必须在扩容题库与图解之后） -->
   <script src="data/registry.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/quiz-engine.js"></script>
   <script src="js/practical.js"></script>
+  <!-- 新增 10 个交互微实验（A 组 5 + B 组 5），labs.js 负责合并为 15 大互动实验室 -->
+  <script src="js/labs-m12.js"></script>
+  <script src="js/labs-m345.js"></script>
   <script src="js/labs.js"></script>
   <script src="js/app.js"></script>
 </body>

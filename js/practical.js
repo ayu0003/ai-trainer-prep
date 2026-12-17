@@ -1,6 +1,7 @@
 /*
- * 上机实操独立页面（路由 #practical）
- * 3 个子 Tab：高频代码模板（15 套）/ 机考判分防坑 Checklist（12 条）/ 代码填空默写闯关（15 题）
+ * 上机实操独立页面（路由 #practical，V2 满配版）
+ * 4 个子 Tab：高频代码模板（15 套）/ 机考判分防坑 Checklist（12 条）/
+ *            代码填空默写闯关（30 题 = 基础 15 + 扩容 15）/ 实操图解速记（6 张高清 SVG 图解）
  * 挂载在 window.AI_PREP.practical
  */
 (function (global) {
@@ -21,8 +22,8 @@
     answered: {}
   };
 
-  var CATEGORY_LABELS = { sql: 'SQL', pandas: 'pandas', sklearn: 'sklearn' };
-  var CATEGORY_TONES = { sql: 'primary', pandas: 'teal', sklearn: 'violet' };
+  var CATEGORY_LABELS = { sql: 'SQL', pandas: 'pandas', sklearn: 'sklearn', exam: '考场节奏' };
+  var CATEGORY_TONES = { sql: 'primary', pandas: 'teal', sklearn: 'violet', exam: 'warning' };
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
@@ -46,11 +47,24 @@
 
   function getData() {
     var d = AI_PREP.practicalData || {};
+    var baseDrills = Array.isArray(d.drills) ? d.drills : [];
+    var extraDrills = Array.isArray(AI_PREP.practicalExtraDrills) ? AI_PREP.practicalExtraDrills : [];
+    var drills = [];
+    var seen = {};
+    var allDrills = baseDrills.concat(extraDrills);
+    for (var i = 0; i < allDrills.length; i++) {
+      var dr = allDrills[i];
+      if (dr && dr.id && !seen[dr.id]) {
+        seen[dr.id] = true;
+        drills.push(dr);
+      }
+    }
     return {
       overview: d.overview || {},
       templates: Array.isArray(d.templates) ? d.templates : [],
       checklist: Array.isArray(d.checklist) ? d.checklist : [],
-      drills: Array.isArray(d.drills) ? d.drills : []
+      drills: drills,
+      visuals: Array.isArray(AI_PREP.practicalVisuals) ? AI_PREP.practicalVisuals : []
     };
   }
 
@@ -169,6 +183,7 @@
         '<span>代码模板 <strong>' + data.templates.length + '</strong> 套</span>' +
         '<span>防坑 Checklist 已自检 <strong>' + stats.checklistChecked + ' / ' + stats.checklistTotal + '</strong> 项</span>' +
         '<span>填空默写已答 <strong>' + stats.drillsAnswered + ' / ' + stats.drillsTotal + '</strong> 题 · 正确率 <strong>' + stats.drillsAccuracy.toFixed(1) + '%</strong></span>' +
+        '<span>实操图解 <strong>' + data.visuals.length + '</strong> 张</span>' +
       '</div>' +
     '</section>';
   }
@@ -177,7 +192,8 @@
     var tabs = [
       { id: 'templates', title: '高频代码模板', sub: data.templates.length + ' 套 · 一键复制' },
       { id: 'checklist', title: '机考判分防坑 Checklist', sub: '已自检 ' + stats.checklistChecked + ' / ' + data.checklist.length + ' 项' },
-      { id: 'drills', title: '代码填空默写闯关', sub: data.drills.length + ' 题 · 即时批改' }
+      { id: 'drills', title: '代码填空默写闯关', sub: data.drills.length + ' 题 · SQL/pandas/sklearn 即时批改' },
+      { id: 'visuals', title: '实操图解速记', sub: data.visuals.length + ' 张 · 高清 SVG 图解' }
     ];
     var html = '';
     for (var i = 0; i < tabs.length; i++) {
@@ -399,6 +415,42 @@
       '</article>';
   }
 
+  /* ==================== 子 Tab 4：实操图解速记（6 张高清 SVG 图解） ==================== */
+
+  function renderVisualsTab(data) {
+    var list = data.visuals || [];
+    if (!list.length) {
+      return '<div class="card empty-state"><div class="empty-state-icon">图</div><h3>实操图解尚未加载</h3><p>请确认 data/practical-extra.js 已在 index.html 中正确引入。</p></div>';
+    }
+    var cards = '';
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var points = (v.keyPoints || []).map(function (kp) {
+        return '<li>' + esc(kp) + '</li>';
+      }).join('');
+      cards += '<article class="card prac-visual-card" data-prac-visual="' + esc(v.id) + '">' +
+        '<div class="prac-visual-head">' +
+          '<div class="prac-visual-title">' +
+            '<span class="badge ' + categoryTone(v.category) + '">' + esc(categoryLabel(v.category)) + '</span>' +
+            '<h3>' + esc(v.title) + '</h3>' +
+          '</div>' +
+          '<span class="prac-visual-num">图解 ' + (i + 1) + ' / ' + list.length + '</span>' +
+        '</div>' +
+        (v.subtitle ? '<p class="prac-visual-sub">' + esc(v.subtitle) + '</p>' : '') +
+        '<div class="prac-visual-canvas" aria-label="' + esc(v.title) + '高清图解">' + (v.svg || '') + '</div>' +
+        '<div class="prac-visual-points">' +
+          '<div class="prac-visual-points-head">核心要点速记</div>' +
+          '<ul>' + points + '</ul>' +
+        '</div>' +
+      '</article>';
+    }
+    return '<div class="prac-visual-intro card">' +
+      '<div class="card-head-row"><h3>实操图解速记（' + list.length + ' 张高清 SVG 图解）</h3><span class="badge primary">看图秒记 · 手机自适应</span></div>' +
+      '<p class="muted-small">把 SQL 联查集合图、SQL 书写顺序 vs 执行顺序、pandas 清洗 5 步流水线、to_csv 索引零分坑、sklearn 防泄露数据流与 120 分钟考场时间轴一图看懂；考前 10 分钟刷一遍就能避开绝大多数机考低级失误。</p>' +
+    '</div>' +
+    '<div class="prac-visual-grid">' + cards + '</div>';
+  }
+
   /* ==================== 组装页面 ==================== */
 
   function buildPage() {
@@ -407,14 +459,15 @@
     var panel = '';
     if (pState.activeTab === 'checklist') panel = renderChecklistTab(data, stats);
     else if (pState.activeTab === 'drills') panel = renderDrillsTab(data, stats);
+    else if (pState.activeTab === 'visuals') panel = renderVisualsTab(data);
     else panel = renderTemplatesTab(data);
 
     return '<div class="prac-shell" id="practicalRoot">' +
       '<div class="page-head">' +
         '<div>' +
-          '<div class="eyebrow-row"><span class="eyebrow">上机实操 · 120 分钟 · 60 分及格</span><span class="eyebrow pill-soft">15 模板 · 12 防坑 · 15 填空</span></div>' +
+          '<div class="eyebrow-row"><span class="eyebrow">上机实操 · 120 分钟 · 60 分及格</span><span class="eyebrow pill-soft">15 模板 · 12 防坑 · 30 填空 · 6 图解</span></div>' +
           '<h1>上机实操突击工作台</h1>' +
-          '<p class="page-sub">SQL / pandas / sklearn 高频模板一键复制，交卷前 12 条自动判分防坑逐项自检，再用 15 题代码填空默写把模板肌肉记忆练出来；手机单手也能刷。</p>' +
+          '<p class="page-sub">SQL / pandas / sklearn 高频模板一键复制，交卷前 12 条自动判分防坑逐项自检，再用 ' + data.drills.length + ' 题代码填空默写（SQL ' + (function () { var c = 0; data.drills.forEach(function (d) { if (d.category === 'sql') c++; }); return c; })() + ' / pandas ' + (function () { var c = 0; data.drills.forEach(function (d) { if (d.category === 'pandas') c++; }); return c; })() + ' / sklearn ' + (function () { var c = 0; data.drills.forEach(function (d) { if (d.category === 'sklearn') c++; }); return c; })() + '）把模板肌肉记忆练出来，最后用 ' + data.visuals.length + ' 张高清实操图解速记考前冲刺；手机单手也能刷。</p>' +
         '</div>' +
       '</div>' +
       renderOverview(data, stats) +
@@ -445,7 +498,7 @@
       var tabBtn = target.closest('[data-prac-tab]');
       if (tabBtn) {
         var tab = tabBtn.getAttribute('data-prac-tab');
-        if (tab && ['templates', 'checklist', 'drills'].indexOf(tab) !== -1) {
+        if (tab && ['templates', 'checklist', 'drills', 'visuals'].indexOf(tab) !== -1) {
           pState.activeTab = tab;
           paint(false);
         }
@@ -571,7 +624,7 @@
     if (!container) return;
     rootEl = container;
     var tab = readQueryTab();
-    if (tab && ['templates', 'checklist', 'drills'].indexOf(tab) !== -1) {
+    if (tab && ['templates', 'checklist', 'drills', 'visuals'].indexOf(tab) !== -1) {
       pState.activeTab = tab;
     }
     paint(false);

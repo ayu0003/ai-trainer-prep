@@ -1,6 +1,7 @@
 /*
- * 人工智能训练师（三级/高级工）备考概况数据
- * 全部 5 大模块题库 / 图谱与上机实操数据均已全量内置就绪。
+ * 人工智能训练师（三级/高级工）备考概况数据（V2 满配版）
+ * 全量内置：300 题理论大库、76 个图文并茂知识图谱考点、15 个交互实验室、
+ * 30 题上机实操代码填空默写 + 6 张高清实操图解；对「软考软件设计师转 AI 零基础冲刺」友好。
  */
 (function (global) {
   'use strict';
@@ -28,8 +29,22 @@
         title: '上机实操',
         duration: '120 分钟',
         pass: '60 / 100',
-        note: 'SQL / pandas / sklearn 模板、12 条判分防坑与 15 题代码填空默写'
+        note: 'SQL / pandas / sklearn 模板 15 套、12 条判分防坑、30 题代码填空默写 + 6 张高清实操图解'
       }
+    },
+
+    /* 「软考软件设计师转 AI 零基础冲刺」友好学习路线标注 */
+    learnerRoute: {
+      title: '软考软件设计师转 AI 零基础冲刺 · 友好路线',
+      subtitle: '有 Java / 数据库 / 软件工程基础，转 AI 只需把「工程语言」对接到「AI 概念与标注质检」。',
+      badges: ['300 题理论大库', '76 节点图文并茂', '15 个交互实验室', '30 题实操默写 + 6 张实操图解'],
+      steps: [
+        '第 1 步 · 先看图再看题：知识图谱 76 张高清图解 + 考点精要，配合软考/Java 程序员类比快速建立直觉。',
+        '第 2 步 · 小步快跑刷题：模块专项每次抽 15 / 20 题，开启“只刷未做题”，答完看 4 段式解析与关联考点图解。',
+        '第 3 步 · 动手玩 15 个微实验：IoU、SVM 核函数、梯度消失、SMOTE、ROC-AUC、数据漂移等拖动即懂。',
+        '第 4 步 · 上机实操保底：15 套 SQL / pandas / sklearn 模板 + 12 条防坑 + 30 题填空默写 + 6 张实操图解。',
+        '第 5 步 · 100 题全真模考：按 10/20/30/20/20 权重随机组卷并优先未做题，连刷 3 套几乎零重复。'
+      ]
     },
 
     /* 6 大备考模块：全部内置就绪，实时进度由看板动态统计 */
@@ -43,9 +58,10 @@
         weightValue: 10,
         status: 'ready',
         desc: '职业道德规范、相关法律法规与数据合规底线。',
-        note: '全量内置就绪（15 题 · 12 个图谱考点）',
+        note: '全量内置就绪（35 题 · 12 个图文并茂图谱考点 · 1 个互动实验室）',
         actions: [
           { label: '专项刷题', route: 'quiz', query: { module: 'm1' }, primary: true },
+          { label: '微实验', route: 'labs', query: { id: 'law-sandbox' } },
           { label: '知识图谱', route: 'map', query: { module: 'm1' } }
         ]
       },
@@ -58,9 +74,10 @@
         weightValue: 20,
         status: 'completed',
         desc: 'AI 基础、机器学习、深度学习、大模型与数据基础。',
-        note: '已完成首轮（含 SVM 3 题巩固）',
+        note: '全量内置就绪（65 题 · 15 个图文并茂图谱考点 · 5 个互动实验室）',
         actions: [
           { label: '专项刷题', route: 'quiz', query: { module: 'm2' }, primary: true },
+          { label: '微实验', route: 'labs', query: { id: 'svm-kernel' } },
           { label: '知识图谱', route: 'map', query: { module: 'm2' } }
         ]
       },
@@ -73,10 +90,10 @@
         weightValue: 30,
         status: 'in_progress',
         desc: '数据采集与脱敏、清洗与特征工程、图像 / 文本 / 语音标注、标注质检闭环。',
-        note: '当前冲刺（30 题已就绪）',
+        note: '当前冲刺（85 题 · 16 个图文并茂图谱考点 · 5 个互动实验室）',
         actions: [
           { label: '专项刷题', route: 'quiz', query: { module: 'm3' }, primary: true },
-          { label: '微实验', route: 'labs', query: { tab: 'iou' } },
+          { label: '微实验', route: 'labs', query: { id: 'iou' } },
           { label: '知识图谱', route: 'map', query: { module: 'm3' } }
         ]
       },
@@ -89,10 +106,10 @@
         weightValue: 20,
         status: 'ready',
         desc: '业务需求分析、智能客服流程与 Bad Case 发现—归因—优化—验证闭环。',
-        note: '全量内置就绪（20 题 · 智能客服 / Bad Case 微实验）',
+        note: '全量内置就绪（55 题 · 18 个图文并茂图谱考点 · 智能客服 Bad Case 微实验）',
         actions: [
           { label: '专项刷题', route: 'quiz', query: { module: 'm4' }, primary: true },
-          { label: '微实验', route: 'labs', query: { tab: 'chat' } },
+          { label: '微实验', route: 'labs', query: { id: 'chat' } },
           { label: '知识图谱', route: 'map', query: { module: 'm4' } }
         ]
       },
@@ -105,10 +122,10 @@
         weightValue: 20,
         status: 'ready',
         desc: '训练 / 验证 / 测试集划分、分类与回归评估指标、数据漂移与灰度发布。',
-        note: '全量内置就绪（20 题 · ROC-AUC 调参微实验）',
+        note: '全量内置就绪（60 题 · 15 个图文并茂图谱考点 · 3 个互动实验室）',
         actions: [
           { label: '专项刷题', route: 'quiz', query: { module: 'm5' }, primary: true },
-          { label: '微实验', route: 'labs', query: { tab: 'roc' } },
+          { label: '微实验', route: 'labs', query: { id: 'roc' } },
           { label: '知识图谱', route: 'map', query: { module: 'm5' } }
         ]
       },
@@ -121,35 +138,36 @@
         weightValue: 0,
         status: 'ready',
         desc: 'SQL 查询、pandas 清洗与特征处理、sklearn 建模评估模板，以及常见自动判分踩坑点。',
-        note: '全量内置就绪（15 套模板 · 12 条防坑 · 15 题代码填空）',
+        note: '全量内置就绪（15 套模板 · 12 条防坑 · 30 题代码填空默写 · 6 张实操图解）',
         actions: [
           { label: '模板 & 填空闯关', route: 'practical', query: { tab: 'templates' }, primary: true },
-          { label: '防坑 Checklist', route: 'practical', query: { tab: 'checklist' } }
+          { label: '防坑 Checklist', route: 'practical', query: { tab: 'checklist' } },
+          { label: '实操图解速记', route: 'practical', query: { tab: 'visuals' } }
         ]
       }
     ],
 
-    /* 4 周冲刺节奏建议 */
+    /* 4 周冲刺节奏建议（软考软件设计师转 AI 零基础冲刺友好版） */
     sprintPlan: [
       {
         week: '第 1 周',
         focus: '模块三主攻 + 全量打底',
-        detail: '模块三 30 题刷完第 1 轮 + 5 个微实验 + 建立错题本，顺手完成实操 15 套模板通读。'
+        detail: '模块三 85 题按每次 15/20 题小步刷完第 1 轮（开启“只刷未做题”）+ 5 个数据与标注微实验 + 建立错题本，顺手完成实操 15 套模板通读。'
       },
       {
         week: '第 2 周',
         focus: '模块四 / 五 + 上机实操',
-        detail: 'Bad Case 优化闭环、评估指标与数据漂移灰度；在实操页练熟 SQL / pandas / sklearn 模板与代码填空。'
+        detail: '模块四 55 题、模块五 60 题过一轮，配合 Bad Case 与评估/漂移微实验；在实操页练熟 SQL / pandas / sklearn 模板、30 题代码填空与 6 张实操图解。'
       },
       {
         week: '第 3 周',
         focus: '模块一 + 模块二巩固',
-        detail: '法规与职业道德过一遍；模块二重点巩固 SVM、过拟合、偏差方差，全模块图谱跨模块搜索查漏补缺。'
+        detail: '模块一 35 题、模块二 65 题巩固；重点用图文知识图谱 + SVM 核函数 / 梯度消失 / 集成学习微实验吃透 SVM、过拟合与偏差方差。'
       },
       {
         week: '第 4 周',
         focus: '100 题全真模考 + 错题清零',
-        detail: '严格 90 分钟做 100 题全真综合模考，按分模块得分率补薄弱模块，重刷错题并逐题移出错题本。'
+        detail: '严格 90 分钟做 100 题全真综合模考（10/20/30/20/20 权重、优先未做题，连刷 3 套几乎零重复），按分模块得分率补薄弱模块，重刷错题并逐题移出错题本。'
       }
     ],
 

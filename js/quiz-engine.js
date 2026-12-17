@@ -1,6 +1,7 @@
 /*
- * 全模块刷题引擎：105 题专项刷题 / 模块限时测验 / 100 题全真综合模考（90 分钟）/
- * 跨模块错题重刷 / 收藏夹练习 / 分模块成绩报告
+ * 全模块刷题引擎：300 题专项刷题（支持每次抽 15/20 题小测、只刷未做题）/
+ * 模块限时测验 / 100 题全真综合模考（90 分钟，优先未做题）/
+ * 跨模块错题重刷 / 收藏夹练习 / 分模块成绩报告 / 4 段式解析联动考点图解
  * 挂载在 window.AI_PREP.quizEngine
  */
 (function (global) {
@@ -17,7 +18,8 @@
   var landing = {
     moduleId: 'all',
     typeFilter: 'all',
-    unansweredOnly: false
+    unansweredOnly: false,
+    sampleSize: 'all'
   };
 
   /* ==================== 通用工具 ==================== */
@@ -36,6 +38,14 @@
     var reg = getRegistry();
     if (reg.allQuestions && reg.allQuestions.length) return reg.allQuestions;
     return Array.isArray(AI_PREP.allQuestions) ? AI_PREP.allQuestions : [];
+  }
+
+  function getQuestionVisual(q) {
+    var reg = getRegistry();
+    if (reg && typeof reg.getVisualForQuestion === 'function') {
+      try { return reg.getVisualForQuestion(q); } catch (e) { return null; }
+    }
+    return null;
   }
 
   function esc(value) {
@@ -280,14 +290,33 @@
       notify('当前筛选条件下没有可练习的题目，请切换模块 / 题型或关闭“只刷未做题”', 'info');
       return null;
     }
+    /* 每次抽 15 / 20 题小测（从当前筛选结果中随机抽题，防止一次点开 85 题压力过大） */
+    var sampleSize = opts.startId ? 'all' : (opts.sampleSize != null ? opts.sampleSize : landing.sampleSize);
+    var sampledCount = 0;
+    if (sampleSize && sampleSize !== 'all') {
+      var n = parseInt(sampleSize, 10) || 0;
+      if (n > 0 && qs.length > n) {
+        var shuffled = qs.slice();
+        for (var si = shuffled.length - 1; si > 0; si--) {
+          var sj = Math.floor(Math.random() * (si + 1));
+          var tmp = shuffled[si];
+          shuffled[si] = shuffled[sj];
+          shuffled[sj] = tmp;
+        }
+        qs = shuffled.slice(0, n);
+        sampledCount = n;
+        startIndex = 0;
+      }
+    }
     stopTicker();
     session = createSession('practice', qs, {
       origin: opts.origin || 'practice',
-      title: opts.title || scopeTitle(moduleId, filters, qs.length, '逐题闯关'),
+      title: opts.title || scopeTitle(moduleId, filters, qs.length, sampledCount ? ('随机抽 ' + sampledCount + ' 题小测') : '逐题闯关'),
       startIndex: startIndex,
       mockKind: 'practice',
       moduleId: moduleId,
-      filters: filters
+      filters: filters,
+      sampledCount: sampledCount
     });
     activateSession();
     return session;
@@ -334,7 +363,7 @@
       notify('题库聚合层尚未加载，无法组卷', 'error');
       return null;
     }
-    var paper = reg.buildMockPaper();
+    var paper = reg.buildMockPaper({ preferUnanswered: true });
     if (!paper || !paper.questions || !paper.questions.length) {
       notify('题库尚未加载', 'error');
       return null;
@@ -350,6 +379,9 @@
       filters: { typeFilter: 'all', unansweredOnly: false },
       paperBreakdown: paper.breakdown || null
     });
+    if (paper.unseenCount > 0) {
+      notify('已从 ' + getAllQuestions().length + ' 题库按 10/20/30/20/20 权重组卷，优先抽取未做过的题 ' + paper.unseenCount + ' 道', 'info');
+    }
     activateSession();
     return session;
   }
@@ -1003,6 +1035,27 @@
   /* ==================== 渲染：题目 / 解析 / 侧栏 ==================== */
 
   function renderExplanation(q) {
+    var vis = getQuestionVisual(q);
+    var visualHtml = '';
+    if (vis && vis.svg) {
+      visualHtml = '<details class="explain-visual-card" open>' +
+        '<summary class="explain-visual-summary">' +
+          '<span class="explain-visual-icon" aria-hidden="true">🖼️</span>' +
+          '<span class="explain-visual-title"><strong>关联考点图解（看图秒记）</strong>' +
+            '<small>' + esc(vis.nodeTitle || '') + (vis.branchTitle ? ' · ' + esc(vis.branchTitle) : '') + '</small>' +
+          '</span>' +
+          '<span class="explain-visual-toggle" aria-hidden="true">展开 / 收起</span>' +
+        '</summary>' +
+        '<div class="explain-visual-body">' +
+          '<div class="explain-visual-canvas" aria-label="关联考点高清图解">' + vis.svg + '</div>' +
+          (vis.caption ? '<p class="explain-visual-caption"><span class="caption-tag">看图要点</span>' + esc(vis.caption) + '</p>' : '') +
+          '<div class="explain-visual-actions">' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-qe-action="open-map-node" data-node-id="' + esc(vis.nodeId) + '" data-module="' + esc(vis.moduleId || '') + '">打开完整考点卡 →</button>' +
+            '<span class="muted-small">' + esc(moduleLabel(vis.moduleId)) + ' · 图文知识图谱考点</span>' +
+          '</div>' +
+        '</div>' +
+      '</details>';
+    }
     return '<div class="explanation">' +
       '<div class="explain-title"><span class="explain-title-mark">析</span>4 段式解析</div>' +
       '<div class="explain-grid">' +
@@ -1023,6 +1076,7 @@
           '<p>' + esc(q.explanation.mnemonic) + '</p>' +
         '</div>' +
       '</div>' +
+      visualHtml +
     '</div>';
   }
 
@@ -1319,6 +1373,9 @@
     var filtered = resolveQuestions(moduleId, landing);
     var selectedBank = moduleId !== 'all' ? reg.getBank(moduleId) : null;
     var selectedStats = storage.getModuleStats(moduleId);
+    var sampleSize = landing.sampleSize || 'all';
+    var sampleN = sampleSize === 'all' ? 0 : (parseInt(sampleSize, 10) || 0);
+    var willSample = sampleN > 0 && filtered.length > sampleN;
 
     /* 模块切换 chips */
     var moduleChips = '<button type="button" class="filter-chip' + (moduleId === 'all' ? ' is-active' : '') + '" data-qe-action="set-module" data-module="all">全部 ' + allQs.length + ' 题</button>';
@@ -1344,7 +1401,8 @@
       ? '当前筛选：<strong>' + filtered.length + ' 题</strong>（' +
         (moduleId === 'all' ? '全部 5 大模块' : moduleLabel(moduleId) + ' · ' + esc(selectedBank.shortTitle)) +
         (landing.typeFilter !== 'all' ? ' · 仅' + typeLabel(landing.typeFilter) : '') +
-        (landing.unansweredOnly ? ' · 只刷未做题' : '') + '） · 已作答 ' + selectedStats.answered + ' / ' + selectedStats.total +
+        (landing.unansweredOnly ? ' · 只刷未做题' : '') +
+        (willSample ? ' · 每次随机抽 ' + sampleN + ' 题小测' : ' · 全量刷') + '） · 已作答 ' + selectedStats.answered + ' / ' + selectedStats.total +
         ' · 正确率 ' + selectedStats.accuracy.toFixed(1) + '% · 错题 ' + selectedStats.wrongCount + ' 题'
       : '当前筛选下没有题目' + (landing.unansweredOnly ? '（该范围未做题已刷完，可关闭“只刷未做题”）' : '（请切换模块或题型）');
 
@@ -1372,9 +1430,9 @@
     return '<div id="quizRoot" class="quiz-landing">' +
       '<div class="page-head">' +
         '<div>' +
-          '<div class="eyebrow-row"><span class="eyebrow">全模块题库 · 105 题</span><span class="eyebrow pill-soft">模块一 ~ 模块五全量内置</span></div>' +
+          '<div class="eyebrow-row"><span class="eyebrow">全模块题库 · ' + allQs.length + ' 题</span><span class="eyebrow pill-soft">M1 ' + (reg.getBank('m1') ? reg.getBank('m1').questions.length : 35) + ' / M2 ' + (reg.getBank('m2') ? reg.getBank('m2').questions.length : 65) + ' / M3 ' + (reg.getBank('m3') ? reg.getBank('m3').questions.length : 85) + ' / M4 ' + (reg.getBank('m4') ? reg.getBank('m4').questions.length : 55) + ' / M5 ' + (reg.getBank('m5') ? reg.getBank('m5').questions.length : 60) + '</span></div>' +
           '<h1>刷题大厅与 100 题全真模考</h1>' +
-          '<p class="page-sub">按模块专项刷题（105 题全量覆盖）或直接挑战严格按人社部权重组卷的 100 题全真综合模考；每题配 4 段式解析，错题 / 收藏 / 模考记录跨全部 5 大模块互通。</p>' +
+          '<p class="page-sub">' + allQs.length + ' 题理论大库按模块专项刷题，支持按题型筛选、只刷未做题与每次抽 15 / 20 题小测；也可直接挑战从 ' + allQs.length + ' 题库按 10/20/30/20/20 权重随机组卷、优先未做题的 100 题全真综合模考。每题 4 段式解析底部自动联动「关联考点图解」，错题 / 收藏 / 模考记录跨 5 大模块互通。</p>' +
         '</div>' +
       '</div>' +
       '<div class="quiz-stats-strip">' +
@@ -1388,30 +1446,36 @@
       '<article class="card mock-hero-card">' +
         '<div class="mock-hero-head">' +
           '<div>' +
-            '<div class="eyebrow-row"><span class="badge danger">主推 · 全真模考</span><span class="badge neutral">满分 100 分</span><span class="badge success">60 分及格</span></div>' +
+            '<div class="eyebrow-row"><span class="badge danger">主推 · 全真模考</span><span class="badge neutral">满分 100 分</span><span class="badge success">60 分及格</span><span class="badge primary">优先未做题</span></div>' +
             '<h2>100 题全真综合模考（90 分钟）</h2>' +
-            '<p>严格按人社部考纲权重自动组卷：<strong>模块一 10 + 模块二 20 + 模块三 30 + 模块四 20 + 模块五 20 = 100 题</strong>，每题 1 分，限时 90 分钟，交卷后按 5 大模块分维度展示得分率并标出最薄弱模块。</p>' +
+            '<p>从 <strong>' + allQs.length + ' 题大题库</strong>中严格按人社部考纲权重随机组卷：<strong>模块一 10 + 模块二 20 + 模块三 30 + 模块四 20 + 模块五 20 = 100 题</strong>，并自动<strong>优先从未刷过的题里抽</strong>（连刷 3 套全真卷几乎零重复）；每题 1 分，限时 90 分钟，交卷后按 5 大模块分维度展示得分率并标出最薄弱模块。</p>' +
             '<div class="weight-pill-row">' + breakdownChips + '</div>' +
             compLatestHtml +
           '</div>' +
           '<div class="mock-hero-action">' +
             '<button type="button" class="btn btn-primary btn-block mock-start-btn" data-qe-action="start-comprehensive-mock">开始 100 题全真模考</button>' +
-            '<span class="muted-small">整卷交卷 · 错题自动汇总进错题本</span>' +
+            '<span class="muted-small">优先未做题 · 整卷交卷 · 错题自动汇总进错题本</span>' +
           '</div>' +
         '</div>' +
       '</article>' +
       '<section class="card quiz-picker-card">' +
-        '<div class="card-head-row"><h3>按模块专项刷题</h3><span class="muted-small">可切换模块 / 题型 / 只刷未做题</span></div>' +
+        '<div class="card-head-row"><h3>按模块专项刷题</h3><span class="muted-small">模块（' + allQs.length + ' 题）· 题型 · 只刷未做题 · 每次抽 15/20 题</span></div>' +
         '<div class="picker-row"><span class="picker-label">模块范围</span><div class="filter-chip-row">' + moduleChips + '</div></div>' +
         '<div class="picker-row"><span class="picker-label">题型过滤</span><div class="filter-chip-row">' + typeChips +
           '<button type="button" class="filter-chip toggle-chip' + (landing.unansweredOnly ? ' is-active' : '') + '" data-qe-action="toggle-unanswered" aria-pressed="' + (landing.unansweredOnly ? 'true' : 'false') + '">' +
           (landing.unansweredOnly ? '✓ 只刷未做题' : '只刷未做题') + '</button></div></div>' +
+        '<div class="picker-row"><span class="picker-label">每次题量</span><div class="filter-chip-row">' +
+          '<button type="button" class="filter-chip' + (sampleSize === 'all' ? ' is-active' : '') + '" data-qe-action="set-sample" data-sample="all">全量刷（' + filtered.length + ' 题）</button>' +
+          '<button type="button" class="filter-chip' + (sampleSize === '15' ? ' is-active' : '') + '" data-qe-action="set-sample" data-sample="15">每次抽 15 题小测</button>' +
+          '<button type="button" class="filter-chip' + (sampleSize === '20' ? ' is-active' : '') + '" data-qe-action="set-sample" data-sample="20">每次抽 20 题小测</button>' +
+        '</div></div>' +
         '<div class="filter-summary">' + filterSummary + '</div>' +
         '<div class="picker-actions">' +
-          '<button type="button" class="btn btn-primary" data-qe-action="start-practice"' + (filtered.length ? '' : ' disabled') + '>开始逐题闯关（' + filtered.length + ' 题）</button>' +
+          '<button type="button" class="btn btn-primary" data-qe-action="start-practice"' + (filtered.length ? '' : ' disabled') + '>' +
+            (willSample ? '开始随机抽 ' + sampleN + ' 题小测' : '开始逐题闯关（' + filtered.length + ' 题）') + '</button>' +
           '<button type="button" class="btn btn-secondary" data-qe-action="start-module-mock"' + (filtered.length ? '' : ' disabled') + '>开始模块限时测验（' + filtered.length + ' 题 · ' + moduleMockMinutes + ' 分钟）</button>' +
         '</div>' +
-        '<p class="muted-small picker-hint">逐题闯关：提交当题立即出对错与 4 段式解析；模块限时测验：整卷倒计时、统一交卷，按总题数折算 100 分制并统计分模块得分率。</p>' +
+        '<p class="muted-small picker-hint">逐题闯关 / 小测：提交当题立即出对错与 4 段式解析（底部联动考点图解）；每次抽 15/20 题小测更适合小步快跑、降低心理压力；模块限时测验：整卷倒计时、统一交卷，按总题数折算 100 分制并统计分模块得分率。</p>' +
       '</section>' +
       '<div class="quiz-secondary-grid">' +
         '<div class="card quick-card">' +
@@ -1730,6 +1794,7 @@
     }
     if (query.type) landing.typeFilter = query.type;
     if (query.unanswered === '1') landing.unansweredOnly = true;
+    if (query.sample) landing.sampleSize = query.sample;
 
     if (query.mock === '100' || query.mock === 'comprehensive') {
       var canStart = true;
@@ -1768,6 +1833,11 @@
         break;
       case 'toggle-unanswered':
         landing.unansweredOnly = !landing.unansweredOnly;
+        if (rootEl) paint();
+        break;
+      case 'set-sample':
+        var sample = btn.getAttribute('data-sample') || 'all';
+        landing.sampleSize = (sample === '15' || sample === '20') ? sample : 'all';
         if (rootEl) paint();
         break;
       case 'start-practice':
@@ -1847,6 +1917,18 @@
         break;
       case 'go-wrongbook':
         goWrongbook();
+        break;
+      case 'open-map-node':
+        var nid = btn.getAttribute('data-node-id');
+        var nmod = btn.getAttribute('data-module') || '';
+        if (nid) {
+          var mapHash = '#map?module=' + encodeURIComponent(nmod) + '&node=' + encodeURIComponent(nid);
+          if (global.location.hash === mapHash && AI_PREP.app && typeof AI_PREP.app.renderRoute === 'function') {
+            AI_PREP.app.renderRoute();
+          } else {
+            global.location.hash = mapHash;
+          }
+        }
         break;
       default:
         break;

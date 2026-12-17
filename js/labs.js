@@ -1,10 +1,14 @@
 /*
- * 5 个交互式微实验
- * 1) IoU 2D 拉框拖拽实验室（Canvas）
- * 2) Min-Max vs Z-Score 异常值冲击实验室（SVG 曲线 + 动态归一化对比）
- * 3) 标注质检 & Cohen's Kappa 计算器（2×2 矩阵 + 色带区间）
- * 4) 混淆矩阵 & ROC-AUC 阈值调参实验室（原生 Canvas ROC 曲线）
- * 5) 智能客服多轮对话 & Bad Case 归因模拟器（含分诊小练）
+ * 15 大互动实验室统一目录（原有 5 个 + labs-m12.js 的 extraLabsA 5 个 + labs-m345.js 的 extraLabsB 5 个）
+ * 原有 5 个：
+ *   1) IoU 2D 拉框拖拽实验室（Canvas）
+ *   2) Min-Max vs Z-Score 异常值冲击实验室（SVG 曲线 + 动态归一化对比）
+ *   3) 标注质检 & Cohen's Kappa 计算器（2×2 矩阵 + 色带区间）
+ *   4) 混淆矩阵 & ROC-AUC 阈值调参实验室（原生 Canvas ROC 曲线）
+ *   5) 智能客服多轮对话 & Bad Case 归因模拟器（含分诊小练）
+ * 新增 10 个：law-sandbox / svm-kernel / nn-activation / tree-ensemble / cnn-transformer /
+ *            rag-temp / smote-leak / multimodal-label / overfit-kfold / drift-reg
+ * 页面支持按模块筛选（按各实验 moduleId 动态统计）+ 胶囊目录切换（切换前自动 cleanup）+ #labs?id=xxx 直达
  * 挂载在 window.AI_PREP.labs
  */
 (function (global) {
@@ -1662,63 +1666,259 @@
     '</div>';
   }
 
-  /* ==================== 页面框架与事件 ==================== */
+  /* ==================== 15 大互动实验室目录与页面框架 ==================== */
 
-  function tabButton(id, index, title, sub) {
-    var active = labsState.activeTab === id;
-    return '<button type="button" class="lab-tab' + (active ? ' is-active' : '') + '" data-lab-tab="' + id + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' +
-      '<span class="lab-tab-index">' + index + '</span>' +
-      '<span class="lab-tab-text"><strong>' + title + '</strong><small>' + sub + '</small></span>' +
-    '</button>';
+  /* 原有 5 个微实验统一封装为与 labs-m12 / labs-m345 相同的目录协议 */
+  var OLD_LAB_DEFS = [
+    {
+      id: 'iou',
+      moduleId: 'm3',
+      moduleLabel: '模块三 · 数据与标注质检',
+      title: 'IoU 拉框实验室',
+      subtitle: '拖拽预测框 · 实时 IoU / 命中判定',
+      renderHtml: renderIoULab,
+      bind: initIoU,
+      cleanup: function () {}
+    },
+    {
+      id: 'outlier',
+      moduleId: 'm3',
+      moduleLabel: '模块三 · 数据与标注质检',
+      title: '异常值冲击实验室',
+      subtitle: '滑块改变异常高薪 · Min-Max vs Z-Score',
+      renderHtml: renderOutlierLab,
+      bind: initOutlier,
+      cleanup: function () {}
+    },
+    {
+      id: 'kappa',
+      moduleId: 'm3',
+      moduleLabel: '模块三 · 数据与标注质检',
+      title: "Kappa 计算器",
+      subtitle: "2×2 矩阵 · 观察/偶然一致率 · 色带区间",
+      renderHtml: renderKappaLab,
+      bind: initKappa,
+      cleanup: function () {}
+    },
+    {
+      id: 'roc',
+      moduleId: 'm5',
+      moduleLabel: '模块五 · 评估指标与数据漂移',
+      title: 'ROC-AUC 阈值调参实验室',
+      subtitle: '混淆矩阵 · 滑块联动 · Canvas ROC 曲线',
+      renderHtml: renderRocLab,
+      bind: initRoc,
+      cleanup: function () {}
+    },
+    {
+      id: 'chat',
+      moduleId: 'm4',
+      moduleLabel: '模块四 · 业务分析与 Bad Case',
+      title: '智能客服与 Bad Case 模拟器',
+      subtitle: '多轮对话 · Intent/Slot · 拒识阈值 · 分诊小练',
+      renderHtml: renderChatLab,
+      bind: initChat,
+      cleanup: function () {}
+    }
+  ];
+
+  var MODULE_FILTER_LABELS = [
+    { id: 'all', label: '全部' },
+    { id: 'm1', label: '模块一·法规' },
+    { id: 'm2', label: '模块二·AI与算法' },
+    { id: 'm3', label: '模块三·数据与标注' },
+    { id: 'm4', label: '模块四·业务客服' },
+    { id: 'm5', label: '模块五·评估漂移' }
+  ];
+
+  var LAB_ID_ALIASES = { chatbot: 'chat' };
+
+  var catalogCache = null;
+  var activeCleanup = null;
+
+  function moduleIdLabel(moduleId) {
+    if (moduleId === 'm1') return '模块一 · 法规与伦理';
+    if (moduleId === 'm2') return '模块二 · AI 与算法';
+    if (moduleId === 'm3') return '模块三 · 数据与标注质检';
+    if (moduleId === 'm4') return '模块四 · 业务分析与 Bad Case';
+    if (moduleId === 'm5') return '模块五 · 评估指标与数据漂移';
+    return String(moduleId || '');
   }
 
-  function renderActiveLab() {
-    if (labsState.activeTab === 'outlier') return renderOutlierLab();
-    if (labsState.activeTab === 'kappa') return renderKappaLab();
-    if (labsState.activeTab === 'roc') return renderRocLab();
-    if (labsState.activeTab === 'chat') return renderChatLab();
-    return renderIoULab();
+  function getCatalog() {
+    if (catalogCache) return catalogCache;
+    var out = [];
+    var seen = {};
+    function push(lab) {
+      if (!lab || !lab.id || seen[lab.id]) return;
+      seen[lab.id] = true;
+      out.push(lab);
+    }
+    var i;
+    for (i = 0; i < OLD_LAB_DEFS.length; i++) push(OLD_LAB_DEFS[i]);
+    var extras = [];
+    if (Array.isArray(AI_PREP.extraLabsA)) extras = extras.concat(AI_PREP.extraLabsA);
+    if (Array.isArray(AI_PREP.extraLabsB)) extras = extras.concat(AI_PREP.extraLabsB);
+    for (i = 0; i < extras.length; i++) {
+      var lab = extras[i];
+      if (!lab || !lab.id) continue;
+      push({
+        id: lab.id,
+        moduleId: lab.moduleId || 'm2',
+        moduleLabel: lab.moduleLabel || moduleIdLabel(lab.moduleId),
+        title: lab.title || lab.id,
+        subtitle: lab.subtitle || '',
+        renderHtml: typeof lab.renderHtml === 'function' ? lab.renderHtml : function () { return ''; },
+        bind: typeof lab.bind === 'function' ? lab.bind : null,
+        cleanup: typeof lab.cleanup === 'function' ? lab.cleanup : null
+      });
+    }
+    catalogCache = out;
+    return out;
   }
 
-  function readQueryTab() {
+  function getModuleCounts() {
+    var list = getCatalog();
+    var counts = { all: list.length };
+    for (var i = 0; i < list.length; i++) {
+      counts[list[i].moduleId] = (counts[list[i].moduleId] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function resolveLabId(raw) {
+    var id = String(raw || '').trim();
+    if (!id) return '';
+    if (LAB_ID_ALIASES[id]) id = LAB_ID_ALIASES[id];
+    var list = getCatalog();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return id;
+    }
+    return '';
+  }
+
+  function findLab(id) {
+    var list = getCatalog();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function readQueryParams() {
+    var out = {};
     try {
       var hash = String(global.location && global.location.hash || '');
       var idx = hash.indexOf('?');
-      if (idx === -1) return '';
+      if (idx === -1) return out;
       var parts = hash.slice(idx + 1).split('&');
       for (var i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
         var kv = parts[i].split('=');
-        if (kv[0] === 'tab') return decodeURIComponent(kv[1] || '');
+        out[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
       }
     } catch (e) { /* ignore */ }
-    return '';
+    return out;
+  }
+
+  function cleanupActive() {
+    if (typeof activeCleanup === 'function') {
+      try { activeCleanup(); } catch (e) { /* ignore */ }
+    }
+    activeCleanup = null;
   }
 
   function render(container) {
     if (!container) return;
+    cleanupActive();
     rootEl = container;
-    var queryTab = readQueryTab();
-    if (queryTab && ['iou', 'outlier', 'kappa', 'roc', 'chat'].indexOf(queryTab) !== -1) {
-      labsState.activeTab = queryTab;
+    var catalog = getCatalog();
+    var query = readQueryParams();
+    var qLab = query.id || query.tab || '';
+    if (qLab) {
+      var resolved = resolveLabId(qLab);
+      if (resolved) {
+        labsState.activeTab = resolved;
+        var foundLab = findLab(resolved);
+        if (foundLab) labsState.activeModuleFilter = foundLab.moduleId;
+      }
     }
+    if (!findLab(labsState.activeTab)) {
+      labsState.activeTab = catalog.length ? catalog[0].id : 'iou';
+    }
+    var activeFilter = labsState.activeModuleFilter || 'all';
+    if (activeFilter !== 'all') {
+      var hasInFilter = false;
+      for (var f = 0; f < catalog.length; f++) {
+        if (catalog[f].moduleId === activeFilter) { hasInFilter = true; break; }
+      }
+      if (!hasInFilter) {
+        activeFilter = 'all';
+        labsState.activeModuleFilter = 'all';
+      }
+    }
+
+    /* 按模块动态统计（全部 / M1 / M2 / M3 / M4 / M5） */
+    var counts = getModuleCounts();
+    var filterHtml = '';
+    for (var mf = 0; mf < MODULE_FILTER_LABELS.length; mf++) {
+      var mfItem = MODULE_FILTER_LABELS[mf];
+      var cnt = counts[mfItem.id] || 0;
+      var filterActive = activeFilter === mfItem.id;
+      filterHtml += '<button type="button" class="lab-module-chip' + (filterActive ? ' is-active' : '') + '" data-lab-module-filter="' + mfItem.id + '" role="tab" aria-selected="' + (filterActive ? 'true' : 'false') + '">' +
+        esc(mfItem.label) + ' <span class="chip-count">' + cnt + '</span></button>';
+    }
+
+    var visibleLabs = activeFilter === 'all'
+      ? catalog.slice()
+      : catalog.filter(function (l) { return l.moduleId === activeFilter; });
+    if (!visibleLabs.length) visibleLabs = catalog.slice();
+    var activeStillVisible = false;
+    for (var v = 0; v < visibleLabs.length; v++) {
+      if (visibleLabs[v].id === labsState.activeTab) { activeStillVisible = true; break; }
+    }
+    if (!activeStillVisible && visibleLabs.length) labsState.activeTab = visibleLabs[0].id;
+    var active = findLab(labsState.activeTab) || visibleLabs[0];
+
+    var tabsHtml = '';
+    for (var t = 0; t < visibleLabs.length; t++) {
+      var labItem = visibleLabs[t];
+      var isActive = labItem.id === active.id;
+      var idxNum = catalog.indexOf(labItem) + 1;
+      tabsHtml += '<button type="button" class="lab-card-tab' + (isActive ? ' is-active' : '') + '" data-lab-tab="' + esc(labItem.id) + '" role="tab" aria-selected="' + (isActive ? 'true' : 'false') + '">' +
+        '<span class="lab-card-index">' + (idxNum < 10 ? '0' + idxNum : idxNum) + '</span>' +
+        '<span class="lab-card-body">' +
+          '<span class="lab-card-meta">' + esc(labItem.moduleLabel || moduleIdLabel(labItem.moduleId)) + '</span>' +
+          '<strong>' + esc(labItem.title) + '</strong>' +
+          '<small>' + esc(labItem.subtitle) + '</small>' +
+        '</span>' +
+      '</button>';
+    }
+
     var html = '<div class="labs-shell">' +
       '<div class="page-head">' +
         '<div>' +
-          '<div class="eyebrow-row"><span class="eyebrow">5 大模块 · 交互式微实验</span><span class="eyebrow pill-soft">动手理解公式</span></div>' +
-          '<h1>5 个交互式微实验</h1>' +
-          '<p class="page-sub">把 IoU、特征缩放异常值、Cohen\'s Kappa、混淆矩阵 ROC-AUC 阈值调参、智能客服多轮对话与 Bad Case 归因变成可以拖动、滑动、试算、分诊的实验室，考场上不再死记公式。</p>' +
+          '<div class="eyebrow-row"><span class="eyebrow">5 大模块 · 15 大互动实验室</span><span class="eyebrow pill-soft">动手理解公式 · 覆盖全部 5 大模块</span></div>' +
+          '<h1>15 大互动实验室</h1>' +
+          '<p class="page-sub">把 IoU、异常值冲击、Cohen\'s Kappa、ROC-AUC 阈值调参、智能客服 Bad Case、法规红线沙盒、SVM 核函数、梯度消失、集成学习、CNN/Transformer、RAG 与 Temperature、SMOTE 数据泄露、多模态标注、过拟合 K 折与数据漂移回归指标全部变成可以拖动、滑动、点选、试算的实验室，考场上不再死记公式。</p>' +
         '</div>' +
       '</div>' +
-      '<div class="lab-tabs lab-tabs-5" role="tablist" aria-label="微实验切换">' +
-        tabButton('iou', '01', 'IoU 拉框实验室', '拖拽预测框 · 实时 IoU / 命中判定') +
-        tabButton('outlier', '02', '异常值冲击实验室', '滑块改变异常高薪 · Min-Max vs Z-Score') +
-        tabButton('kappa', '03', 'Kappa 计算器', '2×2 矩阵 · 观察/偶然一致率 · 色带区间') +
-        tabButton('roc', '04', 'ROC-AUC 阈值调参实验室', '混淆矩阵 · 滑块联动 · Canvas ROC 曲线') +
-        tabButton('chat', '05', '智能客服与 Bad Case 模拟器', '多轮对话 · Intent/Slot · 拒识阈值 · 分诊小练') +
-      '</div>' +
-      '<div class="lab-panel" id="labPanel">' + renderActiveLab() + '</div>' +
+      '<div class="lab-module-filter" role="tablist" aria-label="按模块筛选微实验">' + filterHtml + '</div>' +
+      '<div class="lab-catalog-grid" role="tablist" aria-label="15 大互动实验室目录">' + tabsHtml + '</div>' +
+      '<div class="lab-panel" id="labPanel">' + active.renderHtml() + '</div>' +
     '</div>';
     container.innerHTML = html;
+
+    var filterBtns = container.querySelectorAll('[data-lab-module-filter]');
+    for (var fb = 0; fb < filterBtns.length; fb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          labsState.activeModuleFilter = btn.getAttribute('data-lab-module-filter') || 'all';
+          cleanupActive();
+          render(rootEl);
+        });
+      })(filterBtns[fb]);
+    }
 
     var tabBtns = container.querySelectorAll('[data-lab-tab]');
     for (var i = 0; i < tabBtns.length; i++) {
@@ -1726,6 +1926,7 @@
         btn.addEventListener('click', function () {
           var id = btn.getAttribute('data-lab-tab');
           if (!id || id === labsState.activeTab) return;
+          cleanupActive();
           labsState.activeTab = id;
           render(rootEl);
           var newActive = rootEl.querySelector('[data-lab-tab="' + id + '"]');
@@ -1737,26 +1938,29 @@
       })(tabBtns[i]);
     }
 
-    if (labsState.activeTab === 'outlier') {
-      initOutlier();
-    } else if (labsState.activeTab === 'kappa') {
-      initKappa();
-    } else if (labsState.activeTab === 'roc') {
-      initRoc();
-    } else if (labsState.activeTab === 'chat') {
-      initChat();
+    /* 绑定当前激活实验室（切换前已自动调用上一个实验的 cleanup） */
+    var panel = rootEl.querySelector('#labPanel');
+    if (active && typeof active.bind === 'function') {
+      activeCleanup = active.cleanup || null;
+      active.bind(panel);
     } else {
-      initIoU();
+      activeCleanup = active ? (active.cleanup || null) : null;
     }
   }
 
   function onLeave() {
+    cleanupActive();
     rootEl = null;
   }
 
   AI_PREP.labs = {
     render: render,
     onLeave: onLeave,
+    getCatalog: getCatalog,
+    getModuleCounts: getModuleCounts,
+    _getCatalog: getCatalog,
+    _moduleCounts: getModuleCounts,
+    _state: labsState,
     /* 暴露纯计算函数，便于自测与二期复用 */
     _computeIoU: computeIoU,
     _computeOutlierStats: computeOutlierStats,

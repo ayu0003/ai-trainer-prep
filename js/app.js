@@ -309,7 +309,7 @@
           '<span class="hero-chip">上机实操 ' + esc(exam.practical.duration) + ' · ' + esc(exam.practical.pass) + '</span>' +
           '<span class="hero-chip">成都考区</span>' +
         '</div>' +
-        '<p class="hero-desc">预计 <strong>' + esc(exam.examWindow) + '</strong>。全量 105 题（模块一 ~ 五）、15 套实操模板 + 15 题代码填空、5 个交互式微实验、跨模块错题本与 100 题全真模考已一步到位内置，电脑与手机在家都能离线爽刷。</p>' +
+        '<p class="hero-desc">预计 <strong>' + esc(exam.examWindow) + '</strong>。V2 满配大集成：<strong>300 题理论大库</strong>（35 / 65 / 85 / 55 / 60）、<strong>76 个考点 100% 高清图文并茂</strong>、<strong>15 个交互式微实验</strong>、<strong>30 题实操代码填空默写 + 6 张实操图解</strong>，外加 100 题全真综合模考与跨模块错题本；对「软考软件设计师转 AI 零基础冲刺」特别友好，电脑与手机离线都能爽刷。</p>' +
         '<div class="hero-actions">' +
           '<a class="btn btn-light" href="#quiz?mock=100">开始 100 题全真模考</a>' +
           '<a class="btn btn-ghost-light" href="#quiz">刷题大厅</a>' +
@@ -324,28 +324,36 @@
     var stats = storage.getStats();
     var latestComp = stats.latestComprehensive;
     var pstats = stats.practical || storage.getPracticalStats();
+    var totalQ = getTotalQuestionsCount();
+    var bankCounts = (AI_PREP.registry && AI_PREP.registry.getBankCounts) ? AI_PREP.registry.getBankCounts() : { m1: 35, m2: 65, m3: 85, m4: 55, m5: 60 };
+    var nodeVisualCount = Object.keys(AI_PREP.nodeVisuals || {}).length;
     var tiles = [
       {
-        href: '#quiz', icon: '刷', badge: '105 题', title: '全模块刷题大厅',
-        desc: '模块一 ~ 五专项 · 按题型 / 未做筛选 · 4 段式解析',
+        href: '#quiz', icon: '刷', badge: totalQ + ' 题', title: '全模块刷题大厅',
+        desc: '模块一 ~ 五专项（' + bankCounts.m1 + '/' + bankCounts.m2 + '/' + bankCounts.m3 + '/' + bankCounts.m4 + '/' + bankCounts.m5 + '）· 每次抽 15/20 题 · 只刷未做题 · 解析联动考点图解',
         meta: '已作答 ' + stats.answeredCount + ' / ' + stats.total + ' 题 · 正确率 ' + stats.accuracy.toFixed(1) + '%'
       },
       {
         href: '#quiz?mock=100', icon: '模', badge: '90 分钟', title: '100 题全真综合模考',
-        desc: '严格权重 10+20+30+20+20 · 分模块得分率 · 错题自动汇总',
+        desc: '从 ' + totalQ + ' 题库按 10/20/30/20/20 权重随机组卷 · 优先未做题 · 连刷 3 套几乎零重复',
         meta: latestComp
           ? '最近模考 ' + Number(latestComp.score).toFixed(1) + ' 分 · ' + latestComp.correctCount + '/' + latestComp.total + ' 题'
           : '尚未模考，建议先刷一轮再上整卷'
       },
       {
-        href: '#practical', icon: '实', badge: '15+12+15', title: '上机实操工作台',
-        desc: 'SQL / pandas / sklearn 模板一键复制 · 防坑 Checklist · 填空默写',
-        meta: 'Checklist 已自检 ' + pstats.checklistChecked + ' / ' + pstats.checklistTotal + ' 项 · 默写正确率 ' + pstats.drillsAccuracy.toFixed(1) + '%'
+        href: '#practical', icon: '实', badge: '15+12+30+6', title: '上机实操工作台',
+        desc: 'SQL / pandas / sklearn 模板一键复制 · 12 条防坑 · 30 题代码填空默写 · 6 张高清实操图解',
+        meta: 'Checklist 已自检 ' + pstats.checklistChecked + ' / ' + pstats.checklistTotal + ' 项 · 默写 ' + pstats.drillsAnswered + '/' + pstats.drillsTotal + ' · 正确率 ' + pstats.drillsAccuracy.toFixed(1) + '%'
       },
       {
-        href: '#labs', icon: '验', badge: '5 个', title: '5 个交互式微实验',
-        desc: 'IoU 拖拽 · 异常值 · Kappa · ROC-AUC 调参 · 智能客服 Bad Case',
-        meta: '把公式变成可拖动、可滑动、可分诊的实验室'
+        href: '#labs', icon: '验', badge: '15 个', title: '15 大交互式实验室',
+        desc: '法规沙盒 · SVM 核函数 · 梯度消失 · 树集成 · CNN/Transformer · RAG · SMOTE · 多模态标注 · IoU · Kappa · ROC · 过拟合 · 漂移',
+        meta: '按模块筛选（1 / 5 / 5 / 1 / 3）· 覆盖全部 5 大模块 · 点击即拖动试算'
+      },
+      {
+        href: '#map', icon: '图', badge: nodeVisualCount + ' 图解', title: '图文知识图谱',
+        desc: '76 个考点 100% 高清 SVG 图文并茂 · 卡片缩略图 + 点击弹窗看大图 + 跨模块搜索',
+        meta: '搜“SVM”“梯度消失”“漂移”秒出图文卡片 · 直连刷题与微实验'
       },
       {
         href: '#wrong', icon: '错', badge: stats.wrongCount + ' 题', title: '跨模块错题本与收藏夹',
@@ -365,7 +373,7 @@
       '</a>';
     }).join('');
     return '<section class="dash-section">' +
-      '<div class="section-head"><div><h2>快捷入口</h2><p>刷题、100 题模考、上机实操、微实验与错题闭环，全站 5 大模块与实操数据一键直达。</p></div></div>' +
+      '<div class="section-head"><div><h2>快捷入口</h2><p>300 题刷题、100 题模考、图文知识图谱、15 个微实验、上机实操与错题闭环，全站 5 大模块与实操数据一键直达。</p></div></div>' +
       '<div class="quick-grid">' + html + '</div>' +
     '</section>';
   }
@@ -389,6 +397,7 @@
         '<span>模板 <strong>15</strong> 套</span>' +
         '<span>Checklist <strong>' + ps.checklistChecked + ' / ' + ps.checklistTotal + '</strong></span>' +
         '<span>代码填空 <strong>' + ps.drillsAnswered + ' / ' + ps.drillsTotal + '</strong> · 正确率 <strong>' + ps.drillsAccuracy.toFixed(1) + '%</strong></span>' +
+        '<span>实操图解 <strong>' + ((AI_PREP.practicalVisuals && AI_PREP.practicalVisuals.length) || 6) + '</strong> 张</span>' +
       '</div>';
     }
     if (['m1', 'm2', 'm3', 'm4', 'm5'].indexOf(m.id) !== -1) {
@@ -436,7 +445,7 @@
     return '<section class="dash-section">' +
       '<div class="section-head">' +
         '<div><h2>6 大备考模块（全量内置就绪）</h2><p>当前进度：' + completed + ' 项已完成首轮 · ' + inProgress + ' 项当前冲刺 · ' + ready + ' 项内置就绪' + (pending ? ' · ' + pending + ' 项待启动' : '') + '。题库、图谱与实操均实时统计已刷数、正确率与错题数。</p></div>' +
-        '<span class="badge success">全量内置：105 题 + 实操</span>' +
+        '<span class="badge success">全量内置：' + getTotalQuestionsCount() + ' 题 + 76 图解 + 15 实验室 + 实操</span>' +
       '</div>' +
       '<div class="module-grid">' + cards + '</div>' +
     '</section>';
@@ -446,13 +455,27 @@
     var plan = profile.sprintPlan || [];
     var stats = storage.getStats();
     var ps = stats.practical || storage.getPracticalStats();
+    var lr = profile.learnerRoute;
+    var learnerHtml = '';
+    if (lr) {
+      learnerHtml = '<section class="card learner-route-card">' +
+        '<div class="card-head-row"><h3>' + esc(lr.title || '零基础友好路线') + '</h3><span class="badge primary">软考软件设计师转 AI 友好</span></div>' +
+        '<p class="learner-route-sub">' + esc(lr.subtitle || '') + '</p>' +
+        '<div class="learner-badge-row">' + (lr.badges || []).map(function (b) {
+          return '<span class="weight-pill">' + esc(b) + '</span>';
+        }).join('') + '</div>' +
+        '<ol class="learner-step-list">' + (lr.steps || []).map(function (s) {
+          return '<li>' + esc(s) + '</li>';
+        }).join('') + '</ol>' +
+      '</section>';
+    }
     var planHtml = plan.map(function (item) {
       return '<li class="plan-item">' +
         '<span class="plan-week">' + esc(item.week) + '</span>' +
         '<div><strong>' + esc(item.focus) + '</strong><p>' + esc(item.detail) + '</p></div>' +
       '</li>';
     }).join('');
-    return '<div class="dash-bottom-grid">' +
+    return learnerHtml + '<div class="dash-bottom-grid">' +
       '<section class="card plan-card">' +
         '<div class="card-head-row"><h3>4 周冲刺节奏</h3><span class="badge neutral">建议路线</span></div>' +
         '<ol class="plan-list">' + planHtml + '</ol>' +
@@ -1049,6 +1072,58 @@
 
   /* ==================== 知识图谱与弹窗 ==================== */
 
+  function getNodeVisual(nodeId) {
+    var visuals = AI_PREP.nodeVisuals || {};
+    return visuals[nodeId] || null;
+  }
+
+  function getTotalQuestionsCount() {
+    if (Array.isArray(AI_PREP.allQuestions) && AI_PREP.allQuestions.length) return AI_PREP.allQuestions.length;
+    if (AI_PREP.registry && Array.isArray(AI_PREP.registry.allQuestions)) return AI_PREP.registry.allQuestions.length;
+    return 300;
+  }
+
+  /* 考点 → 对应交互微实验（用于知识图谱弹窗一键跳转） */
+  var NODE_LAB_MAP = {
+    'map-qa-iou': { id: 'iou', title: 'IoU 拉框实验室' },
+    'map-clean-outlier': { id: 'outlier', title: '异常值冲击实验室' },
+    'map-clean-scale': { id: 'outlier', title: '异常值冲击实验室' },
+    'map-qa-kappa': { id: 'kappa', title: 'Kappa 计算器' },
+    'map-m5-roc-auc': { id: 'roc', title: 'ROC-AUC 阈值调参实验室' },
+    'map-m4-faq-task': { id: 'chat', title: '智能客服与 Bad Case 模拟器' },
+    'map-m4-intent-slot': { id: 'chat', title: '智能客服与 Bad Case 模拟器' },
+    'map-m4-confidence': { id: 'chat', title: '智能客服与 Bad Case 模拟器' },
+    'map-m4-handoff': { id: 'chat', title: '智能客服与 Bad Case 模拟器' },
+    'map-m4-intent-rootcause': { id: 'chat', title: '智能客服与 Bad Case 模拟器' },
+    'map-m1-redline': { id: 'law-sandbox', title: 'AI 法规与合规红线判定沙盒' },
+    'map-m1-genai': { id: 'law-sandbox', title: 'AI 法规与合规红线判定沙盒' },
+    'map-m1-pipl': { id: 'law-sandbox', title: 'AI 法规与合规红线判定沙盒' },
+    'map-m1-csl': { id: 'law-sandbox', title: 'AI 法规与合规红线判定沙盒' },
+    'map-m1-dsl': { id: 'law-sandbox', title: 'AI 法规与合规红线判定沙盒' },
+    'map-m2-svm-core': { id: 'svm-kernel', title: 'SVM 最大间隔与核函数' },
+    'map-m2-svm-kernel': { id: 'svm-kernel', title: 'SVM 最大间隔与核函数' },
+    'map-m2-nn': { id: 'nn-activation', title: '神经网络前向传播与激活函数' },
+    'map-m2-ensemble': { id: 'tree-ensemble', title: '决策树剪枝 & Bagging vs Boosting' },
+    'map-m2-classic': { id: 'tree-ensemble', title: '决策树剪枝 & Bagging vs Boosting' },
+    'map-m2-cnn': { id: 'cnn-transformer', title: 'CNN 卷积滑窗 & Transformer 自注意力' },
+    'map-m2-seq': { id: 'cnn-transformer', title: 'CNN 卷积滑窗 & Transformer 自注意力' },
+    'map-m2-llm': { id: 'rag-temp', title: 'RAG 防幻觉 & Temperature 采样实验室' },
+    'map-clean-smote': { id: 'smote-leak', title: 'SMOTE 少数类插值 & 数据泄露对比实验室' },
+    'map-label-box': { id: 'multimodal-label', title: '多模态标注实训台' },
+    'map-label-seg': { id: 'multimodal-label', title: '多模态标注实训台' },
+    'map-label-nlp': { id: 'multimodal-label', title: '多模态标注实训台' },
+    'map-label-asr': { id: 'multimodal-label', title: '多模态标注实训台' },
+    'map-m5-over-under': { id: 'overfit-kfold', title: '过拟合 / 欠拟合 & K 折交叉验证' },
+    'map-m5-anti-overfit': { id: 'overfit-kfold', title: '过拟合 / 欠拟合 & K 折交叉验证' },
+    'map-m5-kfold': { id: 'overfit-kfold', title: '过拟合 / 欠拟合 & K 折交叉验证' },
+    'map-m5-drift': { id: 'drift-reg', title: '数据漂移 & 回归误差计算器' },
+    'map-m5-regression-metrics': { id: 'drift-reg', title: '数据漂移 & 回归误差计算器' }
+  };
+
+  function getLabForNode(nodeId) {
+    return NODE_LAB_MAP[nodeId] || null;
+  }
+
   function getMapModules() {
     var banks = getBanks();
     var out = [];
@@ -1114,9 +1189,11 @@
         var nodes = branch.nodes || [];
         for (var n = 0; n < nodes.length; n++) {
           var node = nodes[n];
+          var vis = getNodeVisual(node.id);
           var haystack = [
             node.title, node.preview, node.analogy,
             (node.points || []).join(' '),
+            vis ? vis.caption : '',
             branch.title, branch.tagline, mod.shortTitle, mod.title
           ].join(' ').toLowerCase();
           if (haystack.indexOf(kw) !== -1) {
@@ -1140,17 +1217,21 @@
       var cards = '';
       for (var r = 0; r < results.length; r++) {
         var item = results[r];
-        cards += '<button type="button" class="map-node map-search-result" data-map-node="' + esc(item.node.id) + '" data-map-module="' + esc(item.module.moduleId) + '" data-map-branch="' + esc(item.branch.id) + '">' +
-          '<span class="node-dot" aria-hidden="true"></span>' +
-          '<span class="node-main">' +
-            '<span class="map-result-meta">' +
-              '<span class="badge module-badge module-' + esc(item.module.moduleId) + '">' + esc(moduleLabel(item.module.moduleId)) + ' · ' + esc(item.module.shortTitle) + '</span>' +
-              '<span class="map-result-branch">' + esc(item.branch.title) + '</span>' +
+        var itemVis = getNodeVisual(item.node.id);
+        cards += '<button type="button" class="map-node map-search-result has-visual" data-map-node="' + esc(item.node.id) + '" data-map-module="' + esc(item.module.moduleId) + '" data-map-branch="' + esc(item.branch.id) + '">' +
+          '<span class="map-node-head">' +
+            '<span class="node-dot" aria-hidden="true"></span>' +
+            '<span class="node-main">' +
+              '<span class="map-result-meta">' +
+                '<span class="badge module-badge module-' + esc(item.module.moduleId) + '">' + esc(moduleLabel(item.module.moduleId)) + ' · ' + esc(item.module.shortTitle) + '</span>' +
+                '<span class="map-result-branch">' + esc(item.branch.title) + '</span>' +
+              '</span>' +
+              '<strong>' + highlightText(item.node.title, keyword) + '</strong>' +
+              '<small>' + highlightText(item.node.preview, keyword) + '</small>' +
             '</span>' +
-            '<strong>' + highlightText(item.node.title, keyword) + '</strong>' +
-            '<small>' + highlightText(item.node.preview, keyword) + '</small>' +
+            '<span class="node-side"><span class="node-quiz-count">关联 ' + (item.node.quizIds || []).length + ' 题</span><span class="node-arrow" aria-hidden="true">›</span></span>' +
           '</span>' +
-          '<span class="node-side"><span class="node-quiz-count">关联 ' + (item.node.quizIds || []).length + ' 题</span><span class="node-arrow" aria-hidden="true">›</span></span>' +
+          (itemVis ? '<span class="node-visual-thumb" aria-hidden="true">' + itemVis.svg + '</span>' : '') +
         '</button>';
       }
       return '<div class="map-search-summary">跨 5 大模块搜索“<strong>' + esc(keyword) + '</strong>”：找到 <strong>' + results.length + '</strong> 个考点</div>' +
@@ -1161,10 +1242,14 @@
     if (!mod) return '<div class="empty-mini">图谱数据尚未加载。</div>';
     var branchCards = mod.branches.map(function (branch) {
       var nodesHtml = (branch.nodes || []).map(function (node) {
-        return '<button type="button" class="map-node" data-map-node="' + esc(node.id) + '" data-map-module="' + esc(mod.moduleId) + '" data-map-branch="' + esc(branch.id) + '">' +
-          '<span class="node-dot" aria-hidden="true"></span>' +
-          '<span class="node-main"><strong>' + esc(node.title) + '</strong><small>' + esc(node.preview) + '</small></span>' +
-          '<span class="node-side"><span class="node-quiz-count">关联 ' + (node.quizIds || []).length + ' 题</span><span class="node-arrow" aria-hidden="true">›</span></span>' +
+        var nodeVis = getNodeVisual(node.id);
+        return '<button type="button" class="map-node' + (nodeVis ? ' has-visual' : '') + '" data-map-node="' + esc(node.id) + '" data-map-module="' + esc(mod.moduleId) + '" data-map-branch="' + esc(branch.id) + '">' +
+          '<span class="map-node-head">' +
+            '<span class="node-dot" aria-hidden="true"></span>' +
+            '<span class="node-main"><strong>' + esc(node.title) + '</strong><small>' + esc(node.preview) + '</small></span>' +
+            '<span class="node-side"><span class="node-quiz-count">关联 ' + (node.quizIds || []).length + ' 题</span><span class="node-arrow" aria-hidden="true">›</span></span>' +
+          '</span>' +
+          (nodeVis ? '<span class="node-visual-thumb" aria-hidden="true">' + nodeVis.svg + '</span>' : '') +
         '</button>';
       }).join('');
       return '<section class="map-branch card branch-' + esc(branch.color) + '">' +
@@ -1190,6 +1275,7 @@
     var totalNodes = 0;
     var totalLinkedSet = {};
     var activeNodeCount = 0;
+    var visualCovered = 0;
     var activeModuleId = mapState.moduleId;
     if (activeModuleId !== 'all' && !getMapModule(activeModuleId)) activeModuleId = mods.length ? mods[0].moduleId : 'm3';
     mapState.moduleId = activeModuleId || 'm3';
@@ -1201,6 +1287,7 @@
         for (var n = 0; n < nodes.length; n++) {
           var qids = nodes[n].quizIds || [];
           for (var q = 0; q < qids.length; q++) totalLinkedSet[qids[q]] = true;
+          if (getNodeVisual(nodes[n].id)) visualCovered += 1;
         }
       }
     }
@@ -1216,27 +1303,28 @@
     return '<div class="map-shell" id="mapRoot">' +
       '<div class="page-head">' +
         '<div>' +
-          '<div class="eyebrow-row"><span class="eyebrow">5 大模块 · 知识图谱</span><span class="eyebrow pill-soft">5 大模块 · ' + totalNodes + ' 个核心考点</span></div>' +
-          '<h1>全模块知识图谱</h1>' +
-          '<p class="page-sub">顶部切换模块一 ~ 模块五，或在搜索框跨全部 5 大模块即时搜考点（如“SVM”“漂移”“Kappa”）；点击任意考点节点弹出总结与关联题号，点题号直达对应模块作答。</p>' +
+          '<div class="eyebrow-row"><span class="eyebrow">5 大模块 · 图文知识图谱</span><span class="eyebrow pill-soft">' + totalNodes + ' 个考点 · 100% 高清图文并茂</span></div>' +
+          '<h1>全模块图文知识图谱</h1>' +
+          '<p class="page-sub">一张图秒懂一个考点：每个考点卡片自带高清 SVG 图解缩略预览，点击弹出高清大图 + 一句话看图要点、考点精要与软考/Java 程序员类比；顶部切换模块或在搜索框跨 5 大模块搜“SVM”“梯度消失”“漂移”秒出图文卡片，还能一键跳到对应刷题与互动微实验。</p>' +
         '</div>' +
       '</div>' +
       '<div class="map-summary-strip">' +
         '<div class="mini-stat"><span>覆盖模块</span><strong>' + mods.length + '<small> 大</small></strong></div>' +
         '<div class="mini-stat"><span>核心考点</span><strong>' + totalNodes + '<small> 个</small></strong></div>' +
-        '<div class="mini-stat"><span>关联题目</span><strong>' + Object.keys(totalLinkedSet).length + '<small> / 105 题</small></strong></div>' +
+        '<div class="mini-stat"><span>图文图解</span><strong>' + visualCovered + '<small> / ' + totalNodes + '</small></strong></div>' +
+        '<div class="mini-stat"><span>关联题库</span><strong>' + Object.keys(totalLinkedSet).length + '<small> / ' + getTotalQuestionsCount() + ' 题</small></strong></div>' +
         '<div class="mini-stat"><span>当前模块</span><strong class="mini-stat-text">' + activeNodeCount + ' 个考点</strong></div>' +
       '</div>' +
       '<div class="card map-controls-card">' +
         '<div class="map-module-tabs" role="tablist" aria-label="知识图谱模块切换">' + tabHtml + '</div>' +
         '<div class="map-search-row">' +
           '<label class="sr-only" for="mapSearchInput">跨模块搜索考点</label>' +
-          '<input type="search" id="mapSearchInput" class="map-search-input" placeholder="跨 5 大模块搜索考点：如 SVM、漂移、Kappa、缺失值、脱敏、ROC…" value="' + esc(mapState.search || '') + '" autocomplete="off">' +
+          '<input type="search" id="mapSearchInput" class="map-search-input" placeholder="跨 5 大模块搜索考点：如 SVM、梯度消失、漂移、Kappa、缺失值、脱敏、ROC…" value="' + esc(mapState.search || '') + '" autocomplete="off">' +
           '<button type="button" class="btn btn-secondary btn-sm" data-map-clear="1">清空</button>' +
         '</div>' +
       '</div>' +
       '<div id="mapBody">' + buildMapBodyHtml() + '</div>' +
-      '<p class="map-footnote">点击任意考点卡片 → 弹出考点总结、Java 视角类比与关联题号；点击关联题号可直接跳到对应模块的该题开刷（跨 5 大模块通用）。</p>' +
+      '<p class="map-footnote">点击任意图文卡片 → 弹窗顶部看高清大图与一句话看图要点，下方接考点精要、软考/Java 程序员类比、直达关联刷题与对应微实验按钮（跨 5 大模块通用）。</p>' +
     '</div>';
   }
 
@@ -1350,6 +1438,17 @@
     var pointsHtml = (node.points || []).map(function (p) {
       return '<li>' + esc(p) + '</li>';
     }).join('');
+    var nodeVisual = getNodeVisual(node.id);
+    var visualHtml = nodeVisual
+      ? '<div class="modal-visual-wrap">' +
+          '<div class="modal-visual-canvas" aria-label="考点高清图解">' + nodeVisual.svg + '</div>' +
+          (nodeVisual.caption ? '<p class="modal-visual-caption"><span class="caption-tag">看图要点</span>' + esc(nodeVisual.caption) + '</p>' : '') +
+        '</div>'
+      : '';
+    var labInfo = getLabForNode(node.id);
+    var labBtnHtml = labInfo
+      ? '<button type="button" class="btn btn-primary btn-sm map-lab-btn" data-map-lab="' + esc(labInfo.id) + '">🧪 去动手做对应微实验：' + esc(labInfo.title) + ' →</button>'
+      : '';
 
     var wrap = doc.createElement('div');
     wrap.id = 'mapModal';
@@ -1363,10 +1462,13 @@
         '<button type="button" class="modal-close" data-map-close aria-label="关闭弹窗">×</button>' +
       '</div>' +
       '<div class="modal-body">' +
+        visualHtml +
         '<p class="modal-preview">' + esc(node.preview) + '</p>' +
-        '<div class="modal-section"><h4>精炼考点总结</h4><ul class="modal-points">' + pointsHtml + '</ul></div>' +
-        '<div class="modal-section analogy-box"><h4>Java 视角类比</h4><p>' + esc(node.analogy) + '</p></div>' +
-        '<div class="modal-section"><h4>关联题号（点击直达对应模块做题）</h4><div class="modal-quiz-links">' + linksHtml + '</div></div>' +
+        '<div class="modal-section"><h4>考点精要</h4><ul class="modal-points">' + pointsHtml + '</ul></div>' +
+        '<div class="modal-section analogy-box"><h4>软考 / Java 程序员视角类比</h4><p>' + esc(node.analogy) + '</p></div>' +
+        '<div class="modal-section"><h4>直达关联刷题（点击直接去对应模块做题）</h4><div class="modal-quiz-links">' + linksHtml + '</div>' +
+          (labBtnHtml ? '<div class="map-lab-row">' + labBtnHtml + '</div>' : '') +
+        '</div>' +
       '</div>' +
       '<div class="modal-actions"><button type="button" class="btn btn-secondary btn-sm" data-map-close>关闭</button></div>' +
     '</div>';
@@ -1383,6 +1485,15 @@
       if (!t || !t.closest) return;
       if (t.closest('[data-map-close]')) {
         closeMapModal();
+        return;
+      }
+      var labBtn = t.closest('[data-map-lab]');
+      if (labBtn) {
+        var labId = labBtn.getAttribute('data-map-lab');
+        closeMapModal();
+        try {
+          global.location.hash = '#labs?id=' + encodeURIComponent(labId || '');
+        } catch (e3) { /* ignore */ }
         return;
       }
       var qBtn = t.closest('[data-map-quiz]');
@@ -1570,6 +1681,12 @@
     } else if (route === 'map') {
       root.innerHTML = buildMapHtml();
       bindMapEvents();
+      if (query.node) {
+        var nodeFound = findMapNode(query.module || null, null, query.node);
+        if (nodeFound) {
+          openMapModal(nodeFound.module.moduleId, nodeFound.branch.id, nodeFound.node.id, null);
+        }
+      }
     } else if (route === 'profile') {
       root.innerHTML = buildProfileHtml();
     } else {
