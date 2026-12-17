@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="人工智能训练师（三级/高级工）离线备考工作台：全量 105 题 5 大模块题库与知识图谱、100 题全真综合模考、上机实操 15 套模板 / 12 条防坑 / 15 题填空、5 个交互式微实验、跨模块错题本与手机端适配。纯静态 file:// 零后端，双击即用。">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AI训练师备考">
+  <meta name="format-detection" content="telephone=no">
+  <title>总览看板 · AI 训练师三级备考工作台</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-upgrade.css">
+  <script>
+    /* 首屏尽早应用已保存的主题，避免闪烁；纯本地 localStorage 读取，无任何网络请求 */
+    (function () {
+      try {
+        var raw = localStorage.getItem('ai_trainer_l3_state');
+        var theme = '';
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light')) theme = parsed.theme;
+        }
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <button type="button" class="skip-link" id="skipLink">跳到主要内容</button>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#dashboard" aria-label="返回总览看板">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span class="brand-text">
+          <strong class="brand-full">AI 训练师 · 三级备考工作台</strong>
+          <strong class="brand-compact">AI 训练师三级</strong>
+          <small>人工智能训练师（三级/高级工）· 离线版</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a class="nav-link" href="#dashboard" data-route="dashboard">总览看板</a>
+        <a class="nav-link" href="#quiz" data-route="quiz">刷题大厅</a>
+        <a class="nav-link" href="#practical" data-route="practical">上机实操</a>
+        <a class="nav-link" href="#wrong" data-route="wrong">错题本<span class="nav-badge" id="navWrongBadge" hidden>0</span></a>
+        <a class="nav-link" href="#labs" data-route="labs">微实验</a>
+        <a class="nav-link" href="#map" data-route="map">知识图谱</a>
+        <a class="nav-link" href="#profile" data-route="profile">报考备忘</a>
+      </nav>
+      <div class="mobile-top-actions" aria-label="移动端快捷入口">
+        <a class="mobile-top-link" href="#labs">微实验</a>
+        <a class="mobile-top-link" href="#profile">备忘</a>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">深色</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="viewRoot"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>离线本地版 · 所有学习记录仅保存在本机浏览器（localStorage key 前缀 <code>ai_trainer_l3_</code>），不上传网络；跨设备可用“复制 / 粘贴同步码”或导出 JSON 备份。</p>
+      <p>内容依据人社部《人工智能训练师》国家职业技能标准（三级/高级工）及常见考培口径整理，仅供备考参考；报考机构与补贴政策以官方最新公示为准。</p>
+    </div>
+  </footer>
+
+  <!-- 移动端 App 级底部固定导航栏（< 768px 自动启用） -->
+  <nav class="mobile-bottom-nav" aria-label="移动端底部导航">
+    <a class="mb-nav-item" href="#dashboard" data-route="dashboard">
+      <span class="mb-icon" aria-hidden="true">⌂</span><span class="mb-label">看板</span>
+    </a>
+    <a class="mb-nav-item" href="#quiz" data-route="quiz">
+      <span class="mb-icon" aria-hidden="true">✎</span><span class="mb-label">刷题</span>
+    </a>
+    <a class="mb-nav-item" href="#practical" data-route="practical">
+      <span class="mb-icon" aria-hidden="true">⌨</span><span class="mb-label">实操</span>
+    </a>
+    <a class="mb-nav-item" href="#map" data-route="map">
+      <span class="mb-icon" aria-hidden="true">◎</span><span class="mb-label">图谱</span>
+    </a>
+    <a class="mb-nav-item" href="#wrong" data-route="wrong">
+      <span class="mb-icon" aria-hidden="true">✗</span><span class="mb-label">错题</span>
+      <span class="nav-badge mb-badge" id="mobileWrongBadge" hidden>0</span>
+    </a>
+  </nav>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- 全部使用标准 script 标签，无 ES Module、无 fetch，保证 file:// 双击即可离线运行 -->
+  <script src="data/profile.js"></script>
+  <script src="data/module1-data.js"></script>
+  <script src="data/module2-data.js"></script>
+  <script src="data/module3-quiz.js"></script>
+  <script src="data/module3-extra.js"></script>
+  <script src="data/module3-map.js"></script>
+  <script src="data/module4-data.js"></script>
+  <script src="data/module5-data.js"></script>
+  <script src="data/practical-data.js"></script>
+  <script src="data/registry.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/practical.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
